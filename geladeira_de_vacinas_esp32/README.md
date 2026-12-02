@@ -7,7 +7,7 @@ Um ESP32 vigia a temperatura, a luminosidade e a porta de uma geladeira de vacin
 - **Problema:** vacinas precisam ficar entre 2 e 8 °C. Uma porta mal fechada ou uma falha no resfriamento pode estragar o estoque sem ninguém perceber, e algumas vacinas também são sensíveis à luz.
 - **Usuário:** o técnico de enfermagem responsável pela sala de vacinas de uma UBS.
 
-| Integrantes | José Lucas, Marisol Sales |
+**Integrantes:** José Lucas, Marisol Sales
 
 ## Arquitetura
 
@@ -162,7 +162,7 @@ docker compose up -d
 2. Crie o device `geladeira-01` com esse perfil e copie o **access token**.
 3. Importe os três alarmes de `thingsboard/alarmes/` na aba **Regras de alarme** do device.
 4. Importe `thingsboard/root_rule_chain.json` (Cadeias de regras → importar) e marque-a como raiz. Ela já traz o nó **REST API Call** que faz `POST http://node-red:1880/leituras?ts=${ts}&device=${deviceName}`.
-5. Importe `thingsboard/geladeira_de_vacinas.json` (Dashboards → importar). O dashboard aponta para o ID do device original: abra o dashboard → modo de edição → **Aliases de entidade** → alias **Geladeira** → escolha o seu `geladeira-01`.
+5. Importe `thingsboard/dashboard_geladeira_de_vacinas.json` (Dashboards → importar). O dashboard aponta para o ID do device original: abra o dashboard → modo de edição → **Aliases de entidade** → alias **Geladeira** → escolha o seu `geladeira-01`.
 
 ### 3. Node-RED
 
