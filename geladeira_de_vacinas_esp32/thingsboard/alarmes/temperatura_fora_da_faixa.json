@@ -1,0 +1,136 @@
+{
+  "type": "ALARM",
+  "name": "Temperatura fora da faixa",
+  "debugSettings": {
+    "failuresEnabled": true,
+    "allEnabled": false,
+    "allEnabledUntil": 1796008822183
+  },
+  "configurationVersion": 0,
+  "configuration": {
+    "type": "ALARM",
+    "arguments": {
+      "temp_int": {
+        "refEntityId": {
+          "entityType": "DEVICE",
+          "id": "6b5e70a0-ec31-11f1-88d2-7db03b1521ee"
+        },
+        "refEntityKey": {
+          "key": "temp_int",
+          "type": "TS_LATEST"
+        },
+        "defaultValue": ""
+      },
+      "tmin": {
+        "refEntityId": {
+          "entityType": "DEVICE",
+          "id": "6b5e70a0-ec31-11f1-88d2-7db03b1521ee"
+        },
+        "refEntityKey": {
+          "key": "tmin",
+          "type": "ATTRIBUTE",
+          "scope": "CLIENT_SCOPE"
+        },
+        "defaultValue": "2"
+      },
+      "tmax": {
+        "refEntityId": {
+          "entityType": "DEVICE",
+          "id": "6b5e70a0-ec31-11f1-88d2-7db03b1521ee"
+        },
+        "refEntityKey": {
+          "key": "tmax",
+          "type": "ATTRIBUTE",
+          "scope": "CLIENT_SCOPE"
+        },
+        "defaultValue": "8"
+      }
+    },
+    "createRules": {
+      "CRITICAL": {
+        "condition": {
+          "type": "SIMPLE",
+          "expression": {
+            "type": "SIMPLE",
+            "filters": [
+              {
+                "argument": "temp_int",
+                "valueType": "NUMERIC",
+                "operation": "OR",
+                "predicates": [
+                  {
+                    "type": "NUMERIC",
+                    "operation": "LESS",
+                    "value": {
+                      "staticValue": null,
+                      "dynamicValueArgument": "tmin"
+                    }
+                  },
+                  {
+                    "type": "NUMERIC",
+                    "operation": "GREATER",
+                    "value": {
+                      "staticValue": null,
+                      "dynamicValueArgument": "tmax"
+                    }
+                  }
+                ]
+              }
+            ],
+            "operation": "AND"
+          },
+          "schedule": null
+        },
+        "alarmDetails": null,
+        "dashboardId": {
+          "entityType": "DASHBOARD",
+          "id": "27b07900-ec33-11f1-88d2-7db03b1521ee"
+        }
+      }
+    },
+    "clearRule": {
+      "condition": {
+        "type": "SIMPLE",
+        "expression": {
+          "type": "SIMPLE",
+          "filters": [
+            {
+              "argument": "temp_int",
+              "valueType": "NUMERIC",
+              "operation": "AND",
+              "predicates": [
+                {
+                  "type": "NUMERIC",
+                  "operation": "GREATER_OR_EQUAL",
+                  "value": {
+                    "staticValue": null,
+                    "dynamicValueArgument": "tmin"
+                  }
+                },
+                {
+                  "type": "NUMERIC",
+                  "operation": "LESS_OR_EQUAL",
+                  "value": {
+                    "staticValue": null,
+                    "dynamicValueArgument": "tmax"
+                  }
+                }
+              ]
+            }
+          ],
+          "operation": "AND"
+        },
+        "schedule": null
+      },
+      "alarmDetails": null,
+      "dashboardId": null
+    },
+    "propagate": false,
+    "propagateToOwner": false,
+    "propagateToOwnerHierarchy": false,
+    "propagateToTenant": false,
+    "propagateRelationTypes": null,
+    "output": null
+  },
+  "additionalInfo": null
+}

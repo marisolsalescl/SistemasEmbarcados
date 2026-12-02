@@ -1,0 +1,186 @@
+[
+  {
+    "id": "tab_banco_dados",
+    "type": "tab",
+    "label": "Banco de dados",
+    "disabled": false,
+    "info": "Recebe a telemetria encaminhada pelo ThingsBoard e grava no SQLite (/data/sqlite/leituras.db), que o Grafana lê."
+  },
+  {
+    "id": "c_banco",
+    "type": "comment",
+    "z": "tab_banco_dados",
+    "name": "ThingsBoard -> Node-RED -> SQLite (leituras.db)",
+    "info": "O ThingsBoard chama POST /leituras?ts=${ts}&device=${deviceName} a cada telemetria salva.",
+    "x": 230,
+    "y": 40,
+    "wires": []
+  },
+  {
+    "id": "i_criar_tabela",
+    "type": "inject",
+    "z": "tab_banco_dados",
+    "name": "Criar tabela (ao iniciar)",
+    "props": [
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "1",
+    "topic": "CREATE TABLE IF NOT EXISTS leituras (\n  id        INTEGER PRIMARY KEY AUTOINCREMENT,\n  ts        INTEGER NOT NULL,   -- segundos Unix (UTC)\n  temp_int  REAL,               -- °C na câmara\n  luz       REAL,               -- lux na câmara\n  porta     INTEGER,            -- 0 fechada, 1 aberta\n  rele      INTEGER,            -- 0 desligado, 1 ligado\n  alarme    INTEGER             -- 0 normal, 1 em alarme\n);\nCREATE INDEX IF NOT EXISTS idx_leituras_ts ON leituras(ts);",
+    "x": 180,
+    "y": 100,
+    "wires": [
+      [
+        "s_criar"
+      ]
+    ]
+  },
+  {
+    "id": "s_criar",
+    "type": "sqlite",
+    "z": "tab_banco_dados",
+    "mydb": "sqlitedb_leituras",
+    "sqlquery": "batch",
+    "sql": "",
+    "name": "CREATE TABLE",
+    "x": 430,
+    "y": 100,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "h_leituras",
+    "type": "http in",
+    "z": "tab_banco_dados",
+    "name": "POST /leituras",
+    "url": "/leituras",
+    "method": "post",
+    "upload": false,
+    "swaggerDoc": "",
+    "x": 150,
+    "y": 180,
+    "wires": [
+      [
+        "f_validar"
+      ]
+    ]
+  },
+  {
+    "id": "f_validar",
+    "type": "function",
+    "z": "tab_banco_dados",
+    "name": "Validar e montar INSERT",
+    "func": "// =====================================================================\n// Recebe do ThingsBoard (nó \"REST API Call\" da Root Rule Chain) cada\n// telemetria salva e prepara o INSERT na tabela leituras.\n//   URL: POST /leituras?ts=<ms>&device=<nome do device>\n//   Corpo: {temp_int, luz, porta, rele, alarme}\n// Saída 1 -> SQLite (msg.params)   Saída 2 -> resposta HTTP ao ThingsBoard\n// =====================================================================\nconst DEVICE = 'geladeira-01';      // só grava leituras deste device\n\nconst q = msg.req.query || {};\nmsg.statusCode = 200;\n\nif (q.device && q.device !== DEVICE) {\n    msg.payload = 'ignorado: ' + q.device;\n    return [null, msg];\n}\n\nlet d = msg.payload;\nif (typeof d === 'string') {\n    try { d = JSON.parse(d); } catch (e) { d = null; }\n}\nif (!d || d.temp_int === undefined) {\n    msg.payload = 'ignorado: sem temp_int';\n    return [null, msg];\n}\n\nconst num = (v) => (v === undefined || v === null || v === '') ? null : Number(v);\nconst tsMs = parseInt(q.ts, 10) || Date.now();\nconst insert = {\n    params: {\n        $ts: Math.round(tsMs / 1000),\n        $temp_int: num(d.temp_int),\n        $luz: num(d.luz),\n        $porta: num(d.porta),\n        $rele: num(d.rele),\n        $alarme: num(d.alarme)\n    }\n};\n\nnode.status({ fill: 'green', shape: 'dot',\n              text: new Date(tsMs).toLocaleTimeString('pt-BR') + ' | ' + insert.params.$temp_int + ' °C' });\nmsg.payload = 'ok';\nreturn [insert, msg];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "outputLabels": [
+      "INSERT",
+      "resposta HTTP"
+    ],
+    "x": 380,
+    "y": 180,
+    "wires": [
+      [
+        "s_insert",
+        "d_gravada"
+      ],
+      [
+        "h_resposta"
+      ]
+    ]
+  },
+  {
+    "id": "s_insert",
+    "type": "sqlite",
+    "z": "tab_banco_dados",
+    "mydb": "sqlitedb_leituras",
+    "sqlquery": "prepared",
+    "sql": "INSERT INTO leituras (ts, temp_int, luz, porta, rele, alarme) VALUES ($ts, $temp_int, $luz, $porta, $rele, $alarme);",
+    "name": "INSERT leituras",
+    "x": 640,
+    "y": 160,
+    "wires": [
+      []
+    ]
+  },
+  {
+    "id": "d_gravada",
+    "type": "debug",
+    "z": "tab_banco_dados",
+    "name": "Leitura gravada",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "params",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 650,
+    "y": 120,
+    "wires": []
+  },
+  {
+    "id": "h_resposta",
+    "type": "http response",
+    "z": "tab_banco_dados",
+    "name": "200 OK",
+    "statusCode": "",
+    "headers": {},
+    "x": 620,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "k_erros",
+    "type": "catch",
+    "z": "tab_banco_dados",
+    "name": "Erros do banco",
+    "scope": [
+      "s_insert",
+      "s_criar",
+      "f_validar"
+    ],
+    "uncaught": false,
+    "x": 160,
+    "y": 280,
+    "wires": [
+      [
+        "d_erros"
+      ]
+    ]
+  },
+  {
+    "id": "d_erros",
+    "type": "debug",
+    "z": "tab_banco_dados",
+    "name": "Erro",
+    "active": true,
+    "tosidebar": true,
+    "console": true,
+    "tostatus": false,
+    "complete": "error",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 380,
+    "y": 280,
+    "wires": []
+  },
+  {
+    "id": "sqlitedb_leituras",
+    "type": "sqlitedb",
+    "db": "/data/sqlite/leituras.db",
+    "mode": "RWC"
+  }
+]

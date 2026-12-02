@@ -1,0 +1,857 @@
+[
+  {
+    "id": "tab_sim_geladeira",
+    "type": "tab",
+    "label": "Simulador geladeira",
+    "disabled": false,
+    "info": "Simula o ESP32 do monitor de geladeira de vacinas: sensores (NTCs, reed, botão), lógica do firmware (termostato, alarmes, protocolo BLE) e comunicação MQTT com o ThingsBoard (telemetria, atributos e RPC do relé).\n\nAntes de usar: abra o nó de configuração do broker e coloque o Access Token do device no campo Username (aba Security)."
+  },
+  {
+    "id": "c_titulo",
+    "type": "comment",
+    "name": "Simulador do ESP32: geladeira de vacinas",
+    "info": "Telemetria a cada 10 s em v1/devices/me/telemetry:\n{temp_int, luz, porta, rele, alarme}  (temp_int em °C, luz em lux)\n\nToken do device: nó de configuração do broker > Security > Username.",
+    "x": 190,
+    "y": 40,
+    "wires": [],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "c_entradas",
+    "type": "comment",
+    "name": "Entradas físicas simuladas (clique no botão à esquerda)",
+    "info": "",
+    "x": 230,
+    "y": 100,
+    "wires": [],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "c_ble",
+    "type": "comment",
+    "name": "Comandos Bluetooth (protocolo do firmware)",
+    "info": "",
+    "x": 190,
+    "y": 580,
+    "wires": [],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "c_rpc",
+    "type": "comment",
+    "name": "RPC do ThingsBoard -> relé",
+    "info": "",
+    "x": 150,
+    "y": 980,
+    "wires": [],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_tick",
+    "type": "inject",
+    "name": "tick 1 s",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "1",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "1",
+    "topic": "tick",
+    "payload": "",
+    "payloadType": "str",
+    "x": 130,
+    "y": 140,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_porta_abrir",
+    "type": "inject",
+    "name": "Abrir porta",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "entrada",
+    "payload": "PORTA:ABRIR",
+    "payloadType": "str",
+    "x": 190,
+    "y": 180,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_porta_fechar",
+    "type": "inject",
+    "name": "Fechar porta",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "entrada",
+    "payload": "PORTA:FECHAR",
+    "payloadType": "str",
+    "x": 190,
+    "y": 220,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_botao",
+    "type": "inject",
+    "name": "Botão silenciar",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "entrada",
+    "payload": "BOTAO",
+    "payloadType": "str",
+    "x": 190,
+    "y": 260,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_falha_on",
+    "type": "inject",
+    "name": "Falha no resfriamento: ligar",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "entrada",
+    "payload": "FALHA:ON",
+    "payloadType": "str",
+    "x": 190,
+    "y": 300,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_falha_off",
+    "type": "inject",
+    "name": "Falha no resfriamento: desligar",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "entrada",
+    "payload": "FALHA:OFF",
+    "payloadType": "str",
+    "x": 190,
+    "y": 340,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_vedacao_on",
+    "type": "inject",
+    "name": "Vedação ruim (luz com porta fechada): ligar",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "entrada",
+    "payload": "VEDACAO:ON",
+    "payloadType": "str",
+    "x": 190,
+    "y": 380,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_vedacao_off",
+    "type": "inject",
+    "name": "Vedação ruim: desligar",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "entrada",
+    "payload": "VEDACAO:OFF",
+    "payloadType": "str",
+    "x": 190,
+    "y": 420,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_eventos",
+    "type": "inject",
+    "name": "Portas aleatórias: liga/desliga",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "entrada",
+    "payload": "EVENTOS:TOGGLE",
+    "payloadType": "str",
+    "x": 190,
+    "y": 460,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_vel1",
+    "type": "inject",
+    "name": "Velocidade x1 (tempo real)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "entrada",
+    "payload": "VEL:1",
+    "payloadType": "str",
+    "x": 190,
+    "y": 500,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_vel10",
+    "type": "inject",
+    "name": "Velocidade x10",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "entrada",
+    "payload": "VEL:10",
+    "payloadType": "str",
+    "x": 190,
+    "y": 540,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_ble_tmax8",
+    "type": "inject",
+    "name": "SET:TMAX=8",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "ble",
+    "payload": "SET:TMAX=8",
+    "payloadType": "str",
+    "x": 170,
+    "y": 620,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_ble_tmin2",
+    "type": "inject",
+    "name": "SET:TMIN=2",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "ble",
+    "payload": "SET:TMIN=2",
+    "payloadType": "str",
+    "x": 170,
+    "y": 655,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_ble_tmax26",
+    "type": "inject",
+    "name": "SET:TMAX=26",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "ble",
+    "payload": "SET:TMAX=26",
+    "payloadType": "str",
+    "x": 170,
+    "y": 690,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_ble_releon",
+    "type": "inject",
+    "name": "RELE:ON",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "ble",
+    "payload": "RELE:ON",
+    "payloadType": "str",
+    "x": 170,
+    "y": 725,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_ble_releoff",
+    "type": "inject",
+    "name": "RELE:OFF",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "ble",
+    "payload": "RELE:OFF",
+    "payloadType": "str",
+    "x": 170,
+    "y": 760,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_ble_releauto",
+    "type": "inject",
+    "name": "RELE:AUTO",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "ble",
+    "payload": "RELE:AUTO",
+    "payloadType": "str",
+    "x": 170,
+    "y": 795,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_ble_gettemp",
+    "type": "inject",
+    "name": "GET:TEMP",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "ble",
+    "payload": "GET:TEMP",
+    "payloadType": "str",
+    "x": 170,
+    "y": 830,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_ble_getluz",
+    "type": "inject",
+    "name": "GET:LUZ",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "ble",
+    "payload": "GET:LUZ",
+    "payloadType": "str",
+    "x": 170,
+    "y": 865,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_ble_getstatus",
+    "type": "inject",
+    "name": "GET:STATUS",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "ble",
+    "payload": "GET:STATUS",
+    "payloadType": "str",
+    "x": 170,
+    "y": 900,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "i_ble_invalido",
+    "type": "inject",
+    "name": "XYZ (inválido)",
+    "props": [
+      {
+        "p": "payload"
+      },
+      {
+        "p": "topic",
+        "vt": "str"
+      }
+    ],
+    "repeat": "",
+    "crontab": "",
+    "once": false,
+    "onceDelay": "1",
+    "topic": "ble",
+    "payload": "XYZ",
+    "payloadType": "str",
+    "x": 170,
+    "y": 935,
+    "wires": [
+      [
+        "fn_modelo"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "fn_modelo",
+    "type": "function",
+    "name": "Geladeira (sensores + firmware)",
+    "func": "// =====================================================================\n// Geladeira simulada: imita os sensores (entradas) e a lógica do firmware.\n//   msg.topic = 'tick'    -> avança 1 s (vem do inject de 1 s)\n//   msg.topic = 'entrada' -> porta, botão, falhas, eventos, velocidade\n//   msg.topic = 'ble'     -> comandos do protocolo Bluetooth\n// Saídas: 1 = telemetria (a cada 10 s), 2 = atributos, 3 = resposta BLE\n// =====================================================================\nconst g = flow.get('gel');\n\n// ---- constantes nomeadas (mesmos valores do firmware) ----\nconst K_FUGA = 0.0005;               // 1/s, calor entrando pelas paredes\nconst K_PORTA = 0.002;               // 1/s, calor extra com a porta aberta\nconst K_FRIO = 0.02;                 // °C/s, resfriamento com o relé ligado\nconst PORTA_LIMITE_S = 60;           // alarme de porta aberta\nconst SILENCIO_S = 300;              // tempo que o botão silencia o buzzer\nconst INTERVALO_TELEMETRIA = 10;     // ticks reais (s) entre publicações\nconst INTERVALO_ATRIBUTOS = 60;      // republica tmin/tmax/modo (cobre reconexões)\nconst RUIDO_SENSOR = 0.1;            // ± °C na leitura do NTC\nconst CHANCE_PORTA_POR_S = 1 / 600;  // ~1 abertura a cada 10 min\nconst LUZ_AMBIENTE_NOITE = 60;       // lux na sala à noite (luz artificial)\nconst LUZ_AMBIENTE_DIA = 300;        // lux extras ao meio-dia\nconst FRACAO_LUZ_PORTA = 0.8;        // parte da luz da sala que entra com a porta aberta\nconst LUZ_VEDACAO_RUIM = 25;         // lux que vazam com a porta fechada mal vedada\nconst RUIDO_LUZ = 0.05;              // ±5 % na leitura do LDR\n\nlet mudouAtributos = false;\nconst atributos = () => ({ payload: { tmin: g.tmin, tmax: g.tmax, modo: g.modo } });\nconst arred = (v) => Math.round(v * 10) / 10;\n\nfunction abrirPorta(duracaoS) {\n    if (g.porta) return;\n    g.porta = 1;\n    g.portaDesde = g.tSim;\n    g.portaAuto = duracaoS !== undefined;\n    g.portaFechaEm = g.portaAuto ? g.tSim + duracaoS : 0;\n}\n\nfunction fecharPorta() {\n    g.porta = 0;\n    g.portaAuto = false;\n}\n\nfunction tratarEntrada(cmd) {\n    if (cmd === 'PORTA:ABRIR') abrirPorta();\n    else if (cmd === 'PORTA:FECHAR') fecharPorta();\n    else if (cmd === 'BOTAO') { if (g.alarme) g.silenciadoAte = g.tSim + SILENCIO_S; }\n    else if (cmd === 'FALHA:ON') g.falha = true;\n    else if (cmd === 'FALHA:OFF') g.falha = false;\n    else if (cmd === 'VEDACAO:ON') g.vedacaoRuim = true;\n    else if (cmd === 'VEDACAO:OFF') g.vedacaoRuim = false;\n    else if (cmd === 'EVENTOS:TOGGLE') g.eventos = !g.eventos;\n    else if (cmd.startsWith('VEL:')) g.velocidade = Math.max(1, parseInt(cmd.slice(4), 10) || 1);\n    else if (cmd === 'ATRIBUTOS') mudouAtributos = true;\n    else node.warn('Entrada desconhecida: ' + cmd);\n}\n\n// Protocolo Bluetooth (o mesmo que o firmware vai implementar)\nfunction tratarBle(cmd) {\n    let m = cmd.match(/^SET:(TMAX|TMIN)=(-?\\d+(?:\\.\\d+)?)$/);\n    if (m) {\n        const v = parseFloat(m[2]);\n        if (m[1] === 'TMAX' && v <= g.tmin) return 'ERR:VAL';\n        if (m[1] === 'TMIN' && v >= g.tmax) return 'ERR:VAL';\n        if (m[1] === 'TMAX') g.tmax = v; else g.tmin = v;\n        mudouAtributos = true;\n        return 'OK:' + m[1] + '=' + v;\n    }\n    switch (cmd) {\n        case 'RELE:ON':   g.modo = 'manual'; g.rele = 1; mudouAtributos = true; return 'OK:RELE=ON';\n        case 'RELE:OFF':  g.modo = 'manual'; g.rele = 0; mudouAtributos = true; return 'OK:RELE=OFF';\n        case 'RELE:AUTO': g.modo = 'auto'; mudouAtributos = true; return 'OK:RELE=AUTO';\n        case 'GET:TEMP':  return 'TEMP:INT=' + arred(g.temp_int);\n        case 'GET:LUZ':   return 'LUZ=' + Math.round(g.luz || 0);\n        case 'GET:STATUS':\n            return 'STATUS:PORTA=' + g.porta + ';RELE=' + g.rele + ';ALARME=' + g.alarme +\n                   ';LUZ=' + Math.round(g.luz || 0) +\n                   ';MODO=' + g.modo.toUpperCase() + ';TMIN=' + g.tmin + ';TMAX=' + g.tmax;\n        default: return 'ERR:CMD';\n    }\n}\n\nfunction passo(dt) {\n    g.tSim += dt;\n\n    // Temperatura ambiente (não medida): 28 °C ± 2 °C, pico por volta das 15 h\n    const d = new Date();\n    const hora = d.getHours() + d.getMinutes() / 60;\n    g.temp_amb = 28 + 2 * Math.sin(2 * Math.PI * (hora - 9) / 24);\n\n    // Porta: aberturas aleatórias e fechamento automático\n    if (g.eventos && !g.porta && Math.random() < CHANCE_PORTA_POR_S * dt) {\n        abrirPorta(5 + Math.random() * 85);           // 5 a 90 s\n    }\n    if (g.porta && g.portaAuto && g.tSim >= g.portaFechaEm) fecharPorta();\n\n    // Física: fuga pelas paredes + porta aberta - resfriamento\n    const delta = g.temp_amb - g.temp_int;\n\n    // Luz dentro da câmara (LDR): escuro com a porta fechada,\n    // luz da sala com ela aberta (mais de dia, menos à noite)\n    const luzSala = LUZ_AMBIENTE_NOITE + LUZ_AMBIENTE_DIA * Math.max(0, Math.sin(Math.PI * (hora - 6) / 12));\n    if (g.porta) g.luz = luzSala * FRACAO_LUZ_PORTA;\n    else if (g.vedacaoRuim) g.luz = LUZ_VEDACAO_RUIM;\n    else g.luz = 0.5;\n    const frio = (g.rele && !g.falha) ? K_FRIO : 0;\n    g.temp_int += dt * (K_FUGA * delta + K_PORTA * g.porta * delta - frio);\n\n    // Termostato com histerese (só no modo automático)\n    if (g.modo === 'auto') {\n        if (g.temp_int >= g.tmax - 1) g.rele = 1;\n        else if (g.temp_int <= g.tmin + 1) g.rele = 0;\n    }\n\n    // Alarme: fora da faixa OU porta aberta há mais de 60 s\n    const portaAbertaS = g.porta ? g.tSim - g.portaDesde : 0;\n    const foraDaFaixa = g.temp_int < g.tmin || g.temp_int > g.tmax;\n    g.alarme = (foraDaFaixa || portaAbertaS > PORTA_LIMITE_S) ? 1 : 0;\n    if (!g.alarme) g.silenciadoAte = 0;\n    g.buzzer = (g.alarme && g.tSim >= g.silenciadoAte) ? 1 : 0;\n}\n\n// ---------------------------- principal ----------------------------\nlet saidaTelemetria = null;\nlet saidaBle = null;\n\nif (msg.topic === 'entrada') {\n    tratarEntrada(String(msg.payload).trim().toUpperCase());\n} else if (msg.topic === 'ble') {\n    saidaBle = { payload: tratarBle(String(msg.payload).trim().toUpperCase()) };\n} else {\n    passo(g.velocidade);\n    g.ticks += 1;\n    if (g.ticks === 3 || g.ticks % INTERVALO_ATRIBUTOS === 0) mudouAtributos = true;\n    // Publica a cada 10 s OU na hora em que porta, relé ou alarme mudam\n    // (assim o dashboard reage em ~1 s a um comando de RPC ou à porta)\n    const estado = g.porta + ',' + g.rele + ',' + g.alarme;\n    const mudouEstado = estado !== g.ultimoEstado;\n    if (mudouEstado || g.ticks % INTERVALO_TELEMETRIA === 0) {\n        g.ultimoEstado = estado;\n        const leitura = g.temp_int + (Math.random() * 2 - 1) * RUIDO_SENSOR;\n        const luzLida = g.luz * (1 + (Math.random() * 2 - 1) * RUIDO_LUZ);\n        saidaTelemetria = {\n            payload: {\n                temp_int: arred(leitura),\n                luz: Math.round(luzLida),\n                porta: g.porta,\n                rele: g.rele,\n                alarme: g.alarme\n            }\n        };\n    }\n}\n\n// Saídas \"analógicas\" do firmware, só para visualizar no status do nó\nconst ventoinha = Math.min(100, Math.max(0, Math.round((g.temp_int - g.tmin) / (g.tmax + 2 - g.tmin) * 100)));\nconst led = g.alarme ? 'piscando' : 'fixo';\nnode.status({\n    fill: g.alarme ? 'red' : 'green',\n    shape: g.rele ? 'dot' : 'ring',\n    text: arred(g.temp_int) + ' °C | ' + Math.round(g.luz || 0) + ' lx | relé ' + (g.rele ? 'ON' : 'OFF') + ' (' + g.modo + ')' +\n          ' | porta ' + (g.porta ? 'aberta' : 'fechada') + ' | vent ' + ventoinha + '%' +\n          ' | LED ' + led + (g.buzzer ? ' | BUZZER' : '') + (g.falha ? ' | FALHA' : '') +\n          (g.vedacaoRuim ? ' | VEDAÇÃO RUIM' : '') +\n          (g.velocidade > 1 ? ' | x' + g.velocidade : '')\n});\n\nreturn [saidaTelemetria, mudouAtributos ? atributos() : null, saidaBle];\n",
+    "outputs": 3,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "// Estado inicial da geladeira simulada (fica no contexto do fluxo,\n// compartilhado entre o nó do modelo e o nó de RPC).\nif (!flow.get('gel')) {\n    flow.set('gel', {\n        temp_int: 5.0,        // °C real dentro da câmara\n        temp_amb: 28.0,       // °C ambiente (não é medida; só aquece a câmara)\n        luz: 0,               // lux dentro da câmara (sensor LDR)\n        vedacaoRuim: false,   // true = entra luz mesmo com a porta fechada\n        porta: 0,             // 0 fechada, 1 aberta\n        portaDesde: 0,        // tempo simulado (s) em que a porta abriu\n        portaAuto: false,     // true = abertura aleatória, fecha sozinha\n        portaFechaEm: 0,      // tempo simulado (s) para fechar sozinha\n        rele: 0,              // 0 desligado, 1 ligado\n        alarme: 0,            // 0 normal, 1 em alarme\n        buzzer: 0,\n        modo: 'auto',         // 'auto' = termostato, 'manual' = RELE:ON/OFF ou RPC\n        falha: false,         // true = resfriamento quebrado\n        eventos: true,        // aberturas de porta aleatórias\n        velocidade: 1,        // multiplicador do tempo simulado\n        tmin: 2,              // limite inferior (°C)\n        tmax: 8,              // limite superior (°C)\n        silenciadoAte: 0,     // tempo simulado até quando o buzzer fica mudo\n        tSim: 0,              // relógio simulado (s)\n        ticks: 0,             // ticks reais de 1 s\n        ultimoEstado: ''      // porta,rele,alarme da última publicação\n    });\n}\n",
+    "finalize": "",
+    "libs": [],
+    "outputLabels": [
+      "telemetria",
+      "atributos",
+      "resposta BLE"
+    ],
+    "x": 620,
+    "y": 440,
+    "wires": [
+      [
+        "o_telemetria",
+        "d_telemetria"
+      ],
+      [
+        "o_atributos"
+      ],
+      [
+        "d_ble"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "o_telemetria",
+    "type": "mqtt out",
+    "name": "Telemetria",
+    "topic": "v1/devices/me/telemetry",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker_tb_geladeira",
+    "x": 930,
+    "y": 400,
+    "wires": [],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "d_telemetria",
+    "type": "debug",
+    "name": "Telemetria enviada",
+    "active": false,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 950,
+    "y": 360,
+    "wires": [],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "o_atributos",
+    "type": "mqtt out",
+    "name": "Atributos (tmin, tmax, modo)",
+    "topic": "v1/devices/me/attributes",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker_tb_geladeira",
+    "x": 970,
+    "y": 460,
+    "wires": [],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "d_ble",
+    "type": "debug",
+    "name": "Resposta BLE",
+    "active": true,
+    "tosidebar": true,
+    "console": true,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 930,
+    "y": 520,
+    "wires": [],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "m_rpc_in",
+    "type": "mqtt in",
+    "name": "Pedidos de RPC",
+    "topic": "v1/devices/me/rpc/request/+",
+    "qos": "1",
+    "datatype": "json",
+    "broker": "broker_tb_geladeira",
+    "nl": false,
+    "rap": true,
+    "rh": 0,
+    "inputs": 0,
+    "x": 150,
+    "y": 1020,
+    "wires": [
+      [
+        "fn_rpc"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "fn_rpc",
+    "type": "function",
+    "name": "Tratar RPC do relé",
+    "func": "// =====================================================================\n// RPC do ThingsBoard -> relé.\n// Pedido chega em v1/devices/me/rpc/request/<id>; resposta vai para\n// v1/devices/me/rpc/response/<id>.\n// Métodos: setRele (true/false, entra em modo manual), getRele, setAuto.\n// setValue/getValue são aceitos também (nomes padrão do widget Switch).\n// =====================================================================\nconst g = flow.get('gel');\nif (!g) return null;\n\nconst id = msg.topic.split('/').pop();\nconst pedido = (typeof msg.payload === 'string') ? JSON.parse(msg.payload) : msg.payload;\nconst ligar = (p) => p === true || p === 1 || p === 'true' || p === 'ON' || p === 'on';\n\nlet resposta;\nlet mudouModo = false;\nswitch (pedido.method) {\n    case 'setRele':\n    case 'setValue':\n        g.modo = 'manual';\n        g.rele = ligar(pedido.params) ? 1 : 0;\n        mudouModo = true;\n        resposta = g.rele === 1;\n        break;\n    case 'getRele':\n    case 'getValue':\n        resposta = g.rele === 1;\n        break;\n    case 'setAuto':\n        g.modo = 'auto';\n        mudouModo = true;\n        resposta = { modo: 'auto' };\n        break;\n    default:\n        resposta = { erro: 'metodo desconhecido: ' + pedido.method };\n}\n\nnode.status({ fill: 'blue', shape: 'dot', text: pedido.method + ' -> ' + JSON.stringify(resposta) });\nconst msgResposta = { topic: 'v1/devices/me/rpc/response/' + id, payload: JSON.stringify(resposta) };\nconst msgAtributos = mudouModo ? { payload: { tmin: g.tmin, tmax: g.tmax, modo: g.modo } } : null;\nreturn [msgResposta, msgAtributos];\n",
+    "outputs": 2,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "outputLabels": [
+      "resposta RPC",
+      "atributos"
+    ],
+    "x": 400,
+    "y": 1020,
+    "wires": [
+      [
+        "o_rpc_resp"
+      ],
+      [
+        "o_atributos"
+      ]
+    ],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "o_rpc_resp",
+    "type": "mqtt out",
+    "name": "Resposta RPC",
+    "topic": "",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker_tb_geladeira",
+    "x": 650,
+    "y": 1020,
+    "wires": [],
+    "z": "tab_sim_geladeira"
+  },
+  {
+    "id": "broker_tb_geladeira",
+    "type": "mqtt-broker",
+    "name": "ThingsBoard (token do device)",
+    "broker": "thingsboard",
+    "port": "1883",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": false,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closeRetain": "false",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willRetain": "false",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": ""
+  }
+]
